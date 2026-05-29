@@ -1,0 +1,59 @@
+<div class="page">
+  <div class="page-header">
+    <h1>Solicitudes Académicas</h1>
+    <a routerLink="/solicitudes/nueva" class="btn-primary">+ Nueva Solicitud</a>
+  </div>
+
+  <!-- Filtros -->
+  <div class="filters">
+    <select [(ngModel)]="filtroEstado" (change)="cargar()">
+      <option value="">Todos los estados</option>
+      <option *ngFor="let e of estados" [value]="e">{{ e }}</option>
+    </select>
+    <select [(ngModel)]="filtroPrioridad" (change)="cargar()">
+      <option value="">Todas las prioridades</option>
+      <option *ngFor="let p of prioridades" [value]="p">{{ p }}</option>
+    </select>
+    <select [(ngModel)]="filtroTipo" (change)="cargar()">
+      <option value="">Todos los tipos</option>
+      <option *ngFor="let t of tipos" [value]="t">{{ formatTipo(t) }}</option>
+    </select>
+    <button (click)="limpiarFiltros()" class="btn-secondary">Limpiar</button>
+  </div>
+
+  <div class="loading" *ngIf="loading">Cargando...</div>
+  <div class="error-msg" *ngIf="error">{{ error }}</div>
+
+  <div class="table-card" *ngIf="!loading && !error">
+    <div class="empty" *ngIf="solicitudes.length === 0">
+      No hay solicitudes con los filtros seleccionados.
+    </div>
+
+    <table class="table" *ngIf="solicitudes.length > 0">
+      <thead>
+        <tr>
+          <th>Descripción</th>
+          <th>Tipo</th>
+          <th>Estado</th>
+          <th>Prioridad</th>
+          <th>Solicitante</th>
+          <th>Gestor</th>
+          <th>Fecha</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let s of solicitudes">
+          <td>{{ truncar(s.descripcion) }}</td>
+          <td class="tipo">{{ formatTipo(s.tipoSolicitud) }}</td>
+          <td><span [class]="'badge estado-' + estadoClass(s.estado)">{{ s.estado }}</span></td>
+          <td><span [class]="'badge prioridad-' + prioridadClass(s.nivelPrioridad)">{{ s.nivelPrioridad || '-' }}</span></td>
+          <td>{{ s.solicitanteNombre || '-' }}</td>
+          <td>{{ s.gestorNombre || '-' }}</td>
+          <td>{{ s.fechaCreacion | date:'dd/MM/yy' }}</td>
+          <td><a [routerLink]="['/solicitudes', s.id]" class="btn-link">Ver →</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

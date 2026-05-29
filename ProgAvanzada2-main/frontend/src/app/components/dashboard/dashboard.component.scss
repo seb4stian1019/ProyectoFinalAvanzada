@@ -1,0 +1,144 @@
+.dashboard {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+
+  h1 { margin: 0 0 4px; font-size: 1.6rem; color: #1a237e; }
+  p { margin: 0; color: #666; font-size: 0.9rem; }
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+  margin-bottom: 40px;
+}
+
+.stat-card {
+  background: white;
+  border-radius: 12px;
+  padding: 24px 20px;
+  text-align: center;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  border-top: 4px solid #ccc;
+
+  &.registradas { border-top-color: #90a4ae; }
+  &.clasificadas { border-top-color: #42a5f5; }
+  &.en-atencion { border-top-color: #ff9800; }
+  &.atendidas   { border-top-color: #66bb6a; }
+  &.cerradas    { border-top-color: #78909c; }
+  &.urgentes    { border-top-color: #ef5350; }
+}
+
+.stat-number {
+  font-size: 2.4rem;
+  font-weight: 700;
+  color: #1a237e;
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 0.85rem;
+  color: #666;
+  margin-top: 8px;
+  font-weight: 500;
+}
+
+.recent-section {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+
+  h2 { margin: 0 0 20px; font-size: 1.1rem; color: #333; }
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+
+  th {
+    text-align: left;
+    padding: 10px 12px;
+    background: #f5f5f5;
+    color: #555;
+    font-weight: 600;
+    border-bottom: 2px solid #e0e0e0;
+  }
+
+  td {
+    padding: 12px;
+    border-bottom: 1px solid #f0f0f0;
+    vertical-align: middle;
+  }
+
+  tr:hover td { background: #fafafa; }
+}
+
+.badge {
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+
+  &.estado-registrada    { background: #eceff1; color: #546e7a; }
+  &.estado-clasificada   { background: #e3f2fd; color: #1565c0; }
+  &.estado-en_atencion   { background: #fff3e0; color: #e65100; }
+  &.estado-atendida      { background: #e8f5e9; color: #2e7d32; }
+  &.estado-cerrada       { background: #eeeeee; color: #424242; }
+  &.estado-rechazada     { background: #ffebee; color: #c62828; }
+  &.estado-cancelada     { background: #fce4ec; color: #880e4f; }
+
+  &.prioridad-baja     { background: #e8f5e9; color: #388e3c; }
+  &.prioridad-media    { background: #fff8e1; color: #f57f17; }
+  &.prioridad-alta     { background: #fff3e0; color: #e65100; }
+  &.prioridad-urgente  { background: #ffebee; color: #c62828; }
+}
+
+.btn-primary {
+  background: #1a237e;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  display: inline-block;
+  transition: background 0.2s;
+
+  &:hover { background: #283593; }
+}
+
+.btn-link {
+  color: #1a237e;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.85rem;
+  &:hover { text-decoration: underline; }
+}
+
+.ver-todas {
+  display: block;
+  text-align: right;
+  margin-top: 16px;
+  color: #1a237e;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  &:hover { text-decoration: underline; }
+}
+
+.loading, .empty {
+  text-align: center;
+  padding: 60px;
+  color: #666;
+}

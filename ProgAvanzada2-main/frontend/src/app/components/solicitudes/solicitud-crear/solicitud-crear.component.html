@@ -1,0 +1,42 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Nueva Solicitud</h1>
+      <p>El tipo se asignará durante la clasificación por el gestor</p>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <form (ngSubmit)="crear()" #f="ngForm">
+
+      <div class="form-group">
+        <label>Canal de ingreso *</label>
+        <select [(ngModel)]="medioIngreso" name="medio" required>
+          <option *ngFor="let m of medios" [value]="m">{{ m }}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Descripción de la solicitud *</label>
+        <textarea [(ngModel)]="descripcion" name="descripcion" required
+                  rows="6"
+                  placeholder="Describa detalladamente su solicitud: qué necesita, por qué, fechas relevantes..."></textarea>
+        <small>{{ descripcion.length }} / 2000 caracteres — Sea específico para agilizar la atención</small>
+      </div>
+
+      <div class="info-box">
+        <strong>ℹ️ ¿Qué sigue?</strong>
+        <p>Una vez registrada, un gestor revisará su solicitud, la clasificará por tipo y prioridad, y se la asignará para atención.</p>
+      </div>
+
+      <div class="error-msg" *ngIf="error">{{ error }}</div>
+
+      <div class="form-actions">
+        <button type="button" (click)="cancelar()" class="btn-secondary">Cancelar</button>
+        <button type="submit" [disabled]="loading || !f.valid" class="btn-primary">
+          {{ loading ? 'Registrando...' : 'Registrar Solicitud' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,35 @@
+<div class="login-container">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="login-logo">SA</div>
+      <h1>Sistema de Gestión</h1>
+      <p>Solicitudes Académicas — Ingeniería de Sistemas</p>
+    </div>
+
+    <form (ngSubmit)="login()" #f="ngForm">
+      <div class="form-group">
+        <label>Correo institucional</label>
+        <input type="email" [(ngModel)]="email" name="email" required
+               placeholder="usuario&#64;universidad.edu.co" />
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" [(ngModel)]="contrasena" name="contrasena" required
+               placeholder="••••••••" />
+      </div>
+
+      <div class="error-msg" *ngIf="error">
+        <span>⚠️</span> {{ error }}
+      </div>
+
+      <button type="submit" [disabled]="loading || !f.valid" class="btn-login">
+        <span *ngIf="!loading">Ingresar al sistema</span>
+        <span *ngIf="loading">Autenticando...</span>
+      </button>
+    </form>
+
+    <p class="footer-text">
+      Sistema interno — acceso restringido a personal autorizado
+    </p>
+  </div>
+</div>

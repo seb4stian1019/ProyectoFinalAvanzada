@@ -1,0 +1,85 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Gestión de Usuarios</h1>
+      <p>Solo visible para administradores — RF-13</p>
+    </div>
+    <button (click)="showForm = !showForm; error = ''; exito = ''" class="btn-primary">
+      {{ showForm ? 'Cancelar' : '+ Nuevo Usuario' }}
+    </button>
+  </div>
+
+  <!-- Formulario crear usuario -->
+  <div class="form-card" *ngIf="showForm">
+    <h2>Registrar nuevo usuario</h2>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Nombre completo *</label>
+        <input [(ngModel)]="form.nombreCompleto" placeholder="Ej: Ana García López" />
+      </div>
+      <div class="form-group">
+        <label>Correo institucional *</label>
+        <input type="email" [(ngModel)]="form.email" placeholder="usuario&#64;universidad.edu.co" />
+      </div>
+      <div class="form-group">
+        <label>Contraseña inicial *</label>
+        <input type="password" [(ngModel)]="form.contrasena" placeholder="Mínimo 8 caracteres" />
+      </div>
+      <div class="form-group">
+        <label>Perfil / Rol *</label>
+        <select [(ngModel)]="form.perfilId">
+          <option value="">Seleccione un perfil...</option>
+          <option *ngFor="let p of perfiles" [value]="p.id">
+            {{ p.tipoPerfil }} — {{ p.nombre }}
+          </option>
+        </select>
+      </div>
+    </div>
+    <div class="error-msg" *ngIf="error">{{ error }}</div>
+    <button (click)="crear()" class="btn-primary" style="margin-top:8px">Crear Usuario</button>
+  </div>
+
+  <!-- Mensaje de éxito -->
+  <div class="success-msg" *ngIf="exito">{{ exito }}</div>
+
+  <!-- Tabla de usuarios -->
+  <div class="table-card" *ngIf="!loading">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Email</th>
+          <th>Perfil</th>
+          <th>Estado</th>
+          <th>Creado</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let u of usuarios" [class.inactivo]="!u.activo">
+          <td><strong>{{ u.nombreCompleto }}</strong></td>
+          <td class="email">{{ u.email }}</td>
+          <td>
+            <span [class]="'rol-badge rol-' + (u.tipoPerfil | lowercase)">
+              {{ u.tipoPerfil }}
+            </span>
+          </td>
+          <td>
+            <span [class]="u.activo ? 'estado-activo' : 'estado-inactivo'">
+              {{ u.activo ? 'Activo' : 'Inactivo' }}
+            </span>
+          </td>
+          <td>{{ u.fechaCreacion | date:'dd/MM/yyyy' }}</td>
+          <td>
+            <button (click)="toggleEstado(u)"
+                    [class]="u.activo ? 'btn-danger-sm' : 'btn-success-sm'">
+              {{ u.activo ? 'Desactivar' : 'Activar' }}
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="loading" *ngIf="loading">Cargando usuarios...</div>
+</div>

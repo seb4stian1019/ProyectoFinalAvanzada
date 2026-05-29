@@ -1,0 +1,35 @@
+<nav class="navbar">
+  <div class="nav-brand">
+    <div class="brand-icon">SA</div>
+    <strong>Solicitudes Académicas</strong>
+  </div>
+
+  <div class="nav-links">
+    <a routerLink="/dashboard"         routerLinkActive="active">Dashboard</a>
+    <a routerLink="/solicitudes"       routerLinkActive="active">Solicitudes</a>
+    <a routerLink="/solicitudes/nueva" routerLinkActive="active">+ Nueva</a>
+    <a routerLink="/admin/usuarios"    routerLinkActive="active"
+       *ngIf="auth.hasRole('ADMINISTRADOR')" class="admin-link">
+      Usuarios
+    </a>
+  </div>
+
+  <!-- Indicador modo IA -->
+  <div class="ia-indicator" *ngIf="iaStatus$ | async as ia"
+       [title]="ia.descripcion">
+    <span class="ia-dot" [class.claude]="ia.modo === 'claude'"></span>
+    <span class="ia-label">
+      IA: {{ ia.modo === 'claude' ? 'Claude' : 'Local' }}
+    </span>
+  </div>
+
+  <div class="nav-user">
+    <span class="user-info">
+      <span [class]="'rol-badge rol-' + (auth.getCurrentUser()?.rol | lowercase)">
+        {{ auth.getCurrentUser()?.rol }}
+      </span>
+      {{ auth.getCurrentUser()?.nombreCompleto }}
+    </span>
+    <button (click)="logout()" class="btn-logout">Salir</button>
+  </div>
+</nav>

@@ -1,0 +1,169 @@
+<div class="page" *ngIf="!loading && solicitud">
+  <a routerLink="/solicitudes" class="back-link">← Volver a solicitudes</a>
+
+  <div class="page-header">
+    <div class="header-main">
+      <div>
+        <h1>{{ formatTipo(solicitud.tipoSolicitud) }}</h1>
+        <p>Registrada el {{ solicitud.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}</p>
+      </div>
+      <div class="badges">
+        <span [class]="'badge estado-' + estadoClass(solicitud.estado)">{{ solicitud.estado }}</span>
+        <span [class]="'badge prioridad-' + prioridadClass(solicitud.nivelPrioridad)">{{ solicitud.nivelPrioridad || 'Sin prioridad' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="success-msg" *ngIf="accionMsg">{{ accionMsg }}</div>
+  <div class="error-msg"   *ngIf="error">{{ error }}</div>
+
+  <div class="content-grid">
+
+    <!-- Info y seguimiento -->
+    <div class="main-col">
+      <div class="card">
+        <h2>Información de la Solicitud</h2>
+        <div class="info-grid">
+          <div class="info-row"><span>Descripción</span><p>{{ solicitud.descripcion }}</p></div>
+          <div class="info-row"><span>Categoría</span><p>{{ solicitud.categoria || 'Sin clasificar' }}</p></div>
+          <div class="info-row"><span>Canal de ingreso</span><p>{{ solicitud.medioIngreso }}</p></div>
+          <div class="info-row" *ngIf="solicitud.justificacionPrioridad">
+            <span>Justificación prioridad</span><p>{{ solicitud.justificacionPrioridad }}</p>
+          </div>
+          <div class="info-row" *ngIf="solicitud.descripcionSolucion">
+            <span>Solución</span><p>{{ solicitud.descripcionSolucion }}</p>
+          </div>
+          <div class="info-row" *ngIf="solicitud.observacionCierre">
+            <span>Observación de cierre</span><p>{{ solicitud.observacionCierre }}</p>
+          </div>
+          <div class="info-row"><span>Solicitante</span><p>{{ solicitud.solicitanteNombre || '-' }}</p></div>
+          <div class="info-row"><span>Gestor asignado</span><p>{{ solicitud.gestorNombre || 'Sin asignar' }}</p></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="historial-header">
+          <h2>Historial de Seguimiento</h2>
+          <button (click)="generarResumenIA()" class="btn-ia" [disabled]="loadingIA">
+            {{ loadingIA ? 'Generando...' : '🤖 Resumen IA' }}
+          </button>
+        </div>
+
+        <!-- Panel resumen IA -->
+        <div class="ia-panel" *ngIf="resumenIA">
+          <div class="ia-header">
+            <span class="ia-badge">🤖 Análisis IA</span>
+            <button (click)="resumenIA = ''" class="ia-close">✕</button>
+          </div>
+          <p class="ia-texto">{{ resumenIA }}</p>
+        </div>
+
+        <div class="empty" *ngIf="seguimientos.length === 0">Sin registros aún.</div>
+        <div class="timeline">
+          <div class="timeline-item" *ngFor="let s of seguimientos">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <div class="timeline-header">
+                <strong>{{ s.accion }}</strong>
+                <span class="timeline-date">{{ s.fecha | date:'dd/MM/yyyy HH:mm' }}</span>
+              </div>
+              <p *ngIf="s.comentario">{{ s.comentario }}</p>
+              <small *ngIf="s.usuarioNombre">Por: {{ s.usuarioNombre }}</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Acciones -->
+    <div class="actions-col">
+      <div class="card terminal-card" *ngIf="esTerminal">
+        <p>Esta solicitud está en estado <strong>{{ solicitud.estado }}</strong> y no admite más acciones.</p>
+      </div>
+
+      <div class="card acciones-card" *ngIf="!esTerminal">
+        <h2>Acciones disponibles</h2>
+
+        <!-- Clasificar -->
+        <div class="accion-bloque" *ngIf="puedeClasificar">
+          <button (click)="toggleForm('clasificar')" class="btn-action">Clasificar solicitud</button>
+          <div class="action-form" *ngIf="activeForm === 'clasificar'">
+            <select [(ngModel)]="form.tipoSolicitud">
+              <option value="">Tipo de solicitud *</option>
+              <option *ngFor="let t of tipos" [value]="t">{{ formatTipo(t) }}</option>
+            </select>
+            <select [(ngModel)]="form.categoria">
+              <option value="">Categoría *</option>
+              <option *ngFor="let c of categorias" [value]="c">{{ c }}</option>
+            </select>
+            <select [(ngModel)]="form.nivelPrioridad">
+              <option value="">Prioridad *</option>
+              <option *ngFor="let p of prioridades" [value]="p">{{ p }}</option>
+            </select>
+            <input [(ngModel)]="form.justificacionPrioridad" placeholder="Justificación de prioridad (opcional)" />
+            <button (click)="clasificar()" class="btn-confirm"
+                    [disabled]="!form.tipoSolicitud || !form.categoria || !form.nivelPrioridad">
+              Confirmar clasificación
+            </button>
+          </div>
+        </div>
+
+        <!-- Asignar gestor -->
+        <div class="accion-bloque" *ngIf="puedeAsignar">
+          <button (click)="toggleForm('asignar')" class="btn-action">Asignar gestor</button>
+          <div class="action-form" *ngIf="activeForm === 'asignar'">
+            <select [(ngModel)]="form.gestorId">
+              <option value="">Seleccione gestor...</option>
+              <option *ngFor="let g of gestores" [value]="g.id">{{ g.nombreCompleto }}</option>
+            </select>
+            <button (click)="asignar()" class="btn-confirm" [disabled]="!form.gestorId">Confirmar</button>
+          </div>
+        </div>
+
+        <!-- Registrar solución -->
+        <div class="accion-bloque" *ngIf="puedeSolucion">
+          <button (click)="toggleForm('solucion')" class="btn-action">Registrar solución</button>
+          <div class="action-form" *ngIf="activeForm === 'solucion'">
+            <textarea [(ngModel)]="form.descripcionSolucion" rows="3" placeholder="Descripción de la solución..."></textarea>
+            <button (click)="registrarSolucion()" class="btn-confirm" [disabled]="!form.descripcionSolucion">Confirmar</button>
+          </div>
+        </div>
+
+        <!-- Cerrar -->
+        <div class="accion-bloque" *ngIf="puedeCerrar">
+          <button (click)="toggleForm('cerrar')" class="btn-action success">Cerrar solicitud</button>
+          <div class="action-form" *ngIf="activeForm === 'cerrar'">
+            <textarea [(ngModel)]="form.justificacion" rows="2" placeholder="Justificación de cierre..."></textarea>
+            <button (click)="cerrar()" class="btn-confirm" [disabled]="!form.justificacion">Confirmar cierre</button>
+          </div>
+        </div>
+
+        <!-- Recalcular prioridad -->
+        <div class="accion-bloque" *ngIf="puedeRecalcular">
+          <button (click)="recalcularPrioridad()" class="btn-action info">Recalcular prioridad (motor de reglas)</button>
+        </div>
+
+        <!-- Rechazar -->
+        <div class="accion-bloque" *ngIf="puedeRechazar">
+          <button (click)="toggleForm('rechazar')" class="btn-action danger">Rechazar solicitud</button>
+          <div class="action-form" *ngIf="activeForm === 'rechazar'">
+            <textarea [(ngModel)]="form.comentario" rows="2" placeholder="Motivo de rechazo..."></textarea>
+            <button (click)="rechazar()" class="btn-confirm danger" [disabled]="!form.comentario">Confirmar rechazo</button>
+          </div>
+        </div>
+
+        <!-- Cancelar -->
+        <div class="accion-bloque" *ngIf="puedeCancelar">
+          <button (click)="toggleForm('cancelar')" class="btn-action danger">Cancelar solicitud</button>
+          <div class="action-form" *ngIf="activeForm === 'cancelar'">
+            <textarea [(ngModel)]="form.comentario" rows="2" placeholder="Motivo de cancelación..."></textarea>
+            <button (click)="cancelar()" class="btn-confirm danger">Confirmar cancelación</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="loading" *ngIf="loading">Cargando solicitud...</div>
+<div class="error-msg page-error" *ngIf="!loading && !solicitud && error">{{ error }}</div>

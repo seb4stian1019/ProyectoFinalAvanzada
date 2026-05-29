@@ -1,0 +1,70 @@
+<div class="dashboard">
+  <div class="page-header">
+    <div>
+      <h1>Bienvenido, {{ auth.getCurrentUser()?.nombreCompleto }}</h1>
+      <p>{{ auth.getCurrentUser()?.rol }} — Panel de control del sistema</p>
+    </div>
+    <a routerLink="/solicitudes/nueva" class="btn-primary">+ Nueva Solicitud</a>
+  </div>
+
+  <div class="stats-grid" *ngIf="!loading">
+    <div class="stat-card registradas">
+      <div class="stat-number">{{ registradas }}</div>
+      <div class="stat-label">Registradas</div>
+    </div>
+    <div class="stat-card clasificadas">
+      <div class="stat-number">{{ clasificadas }}</div>
+      <div class="stat-label">Clasificadas</div>
+    </div>
+    <div class="stat-card en-atencion">
+      <div class="stat-number">{{ enAtencion }}</div>
+      <div class="stat-label">En Atención</div>
+    </div>
+    <div class="stat-card atendidas">
+      <div class="stat-number">{{ atendidas }}</div>
+      <div class="stat-label">Atendidas</div>
+    </div>
+    <div class="stat-card cerradas">
+      <div class="stat-number">{{ cerradas }}</div>
+      <div class="stat-label">Cerradas</div>
+    </div>
+    <div class="stat-card urgentes">
+      <div class="stat-number">{{ urgentes }}</div>
+      <div class="stat-label">Urgentes</div>
+    </div>
+  </div>
+
+  <div class="loading" *ngIf="loading">Cargando estadísticas...</div>
+
+  <div class="recent-section" *ngIf="!loading && recientes.length > 0">
+    <h2>Solicitudes Recientes</h2>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Descripción</th>
+          <th>Tipo</th>
+          <th>Estado</th>
+          <th>Prioridad</th>
+          <th>Fecha</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let s of recientes">
+          <td>{{ truncar(s.descripcion) }}</td>
+          <td>{{ formatTipo(s.tipoSolicitud) }}</td>
+          <td><span [class]="'badge estado-' + estadoClass(s.estado)">{{ s.estado }}</span></td>
+          <td><span [class]="'badge prioridad-' + prioridadClass(s.nivelPrioridad)">{{ s.nivelPrioridad || '-' }}</span></td>
+          <td>{{ s.fechaCreacion | date:'dd/MM/yyyy' }}</td>
+          <td><a [routerLink]="['/solicitudes', s.id]" class="btn-link">Ver</a></td>
+        </tr>
+      </tbody>
+    </table>
+    <a routerLink="/solicitudes" class="ver-todas">Ver todas las solicitudes →</a>
+  </div>
+
+  <div class="empty" *ngIf="!loading && solicitudes.length === 0">
+    <p>No hay solicitudes registradas aún.</p>
+    <a routerLink="/solicitudes/nueva" class="btn-primary">Registrar primera solicitud</a>
+  </div>
+</div>
